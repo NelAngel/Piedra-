@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro Diario de Traslado - Piedra Chancada</title>
+  <style>
+    :root {
+      --bg-color: #f7f9fb;
+      --card-bg: #ffffff;
+      --primary: #2b7a78;
+      --primary-dark: #205b56;
+      --secondary: #3aafa9;
+      --text: #222;
+      --border: #dcdcdc;
+      --radius: 10px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 28px;
+      margin: 0;
+    }
+
+    .sheet {
+      width: 980px;
+      max-width: 98%;
+      background: var(--card-bg);
+      padding: 26px 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 20px;
+    }
+
+    h3 {
+      color: var(--primary-dark);
+      margin-top: 30px;
+      border-left: 5px solid var(--primary);
+      padding-left: 8px;
+    }
+
+    h4 {
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-weight: 700;
+      min-width: 100px;
+    }
+
+    input[type=date],
+    input[type=time],
+    textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fdfdfd;
+      font-size: 15px;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input[type=time] {
+      width: 90px;
+      padding: 4px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(43, 122, 120, 0.15);
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover { transform: scale(1.03); }
+    button:active { transform: scale(0.98); }
+
+    button:not(.ghost):not(.secondary) {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+
+    .table th,
+    .table td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .table th {
+      background: #f0f5f4;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .small { width: 50px; }
+
+    .nowBtn {
+      padding: 5px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .nowBtn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .summary {
+      background: #f7fdfd;
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: var(--radius);
+      margin-top: 20px;
+    }
+
+    .summary div {
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .history {
+      margin-top: 28px;
+    }
+
+    .hist-summary {
+      background: #e7f4f3;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .hist-table th,
+    .hist-table td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .hist-table th {
+      background: #f0f5f4;
+      color: var(--primary-dark);
+    }
+
+    .note {
+      font-size: 13px;
+      color: #666;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* 🌗 Transición y modo oscuro */
+    body, .sheet, table, .summary, .hist-summary {
+      transition: background 0.4s, color 0.4s, border 0.4s;
+    }
+
+    body.dark {
+      background: #0e1116;
+      color: #eee;
+    }
+
+    body.dark .sheet {
+      background: #1b1e23;
+      color: #f2f2f2;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    body.dark .table th {
+      background: #2a2d33;
+      color: #fff;
+    }
+
+    body.dark .table td {
+      border-color: #444;
+    }
+
+    body.dark .summary,
+    body.dark .hist-summary {
+      background: #22262c;
+      border-color: #444;
+    }
+
+    body.dark button {
+      color: #fff;
+    }
+
+    body.dark button:not(.ghost):not(.secondary) {
+      background: #2b7a78;
+    }
+
+    body.dark button.secondary {
+      background: #3aafa9;
+    }
+
+    body.dark button.ghost {
+      border-color: #555;
+      color: #ddd;
+    }
+
+    body.dark .nowBtn {
+      background: #2b2f36;
+      color: #eee;
+      border-color: #555;
+    }
+
+    body.dark .nowBtn:hover {
+      background: #3aafa9;
+      color: #fff;
+    }
+
+    @media (max-width: 760px) {
+      .row { flex-direction: column; align-items: stretch; }
+      label { width: auto; }
+      button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <h1>REGISTRO DIARIO DE TRASLADO DE PIEDRA CHANCADA</h1>
+
+    <div class="row">
+      <label for="fecha">Fecha:</label>
+      <input id="fecha" type="date">
+    </div>
+
+    <div class="controls">
+      <button id="editBtn">Editar</button>
+      <button id="saveBtn" class="secondary">Guardar local</button>
+      <button id="exportBtn" class="secondary">Exportar Excel</button>
+      <label style="display:inline-block;background:#eee;padding:8px;border-radius:6px;cursor:pointer;color:#111;font-weight:700">
+        Importar Excel <input id="importFile" type="file" accept=".xlsx,.xls" style="display:none">
+      </label>
+      <button id="clearBtn" class="secondary">Limpiar</button>
+      <button id="printBtn" class="secondary">Imprimir</button>
+      <button id="themeToggle" class="ghost">🌙 Modo oscuro</button>
+    </div>
+
+    <h3>⚑ CARGAS (Cantera)</h3>
+    <table id="cargas" class="table">
+      <thead><tr><th class="small">N°</th><th>Hora</th><th>Tipo de material</th><th>Acción</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <h3>♫ DESCARGAS (Zaranda Móvil)</h3>
+    <table id="descargas" class="table">
+      <thead><tr><th class="small">N°</th><th>Hora</th><th>Peso a prox. (TN)</th><th>Acción</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="summary">
+      <h4>RESUMEN DEL DÍA</h4>
+      <div>Total de cargas: <span id="totalCargas">0</span></div>
+      <div>Total de descargas: <span id="totalDescargas">0</span></div>
+      <div>Peso total aproximado (TN): <span id="pesoTotal">0</span></div>
+      <div style="margin-top:8px">
+        <strong>Observaciones</strong>
+        <textarea id="observaciones" readonly></textarea>
+      </div>
+    </div>
+
+    <div class="history">
+      <h4>Historial de guardados</h4>
+      <div class="hist-summary" id="histSummary">No hay registros aún.</div>
+      <table id="histTable" class="hist-table">
+        <thead><tr><th>Fecha</th><th>Total Cargas</th><th>Total Descargas</th><th>Peso (TN)</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="note">Puedes editar y guardar tus registros diarios. Cada fecha solo puede tener un registro. Exporta todo en Excel.</div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    const DEFAULT_ROWS = 5;
+    const cargasT = document.querySelector('#cargas tbody');
+    const descargasT = document.querySelector('#descargas tbody');
+    const fechaInput = document.getElementById('fecha');
+    const obs = document.getElementById('observaciones');
+    let editing = false;
+
+    function createCargaRow(i, hora='', tipo='Piedra chancada'){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i}</td><td><input type="time" class="hora" value="${hora}" disabled></td><td contenteditable="false" class="tipo">${tipo}</td><td><button class="nowBtn" data-type="carga">Ahora</button></td>`;
+      return tr;
+    }
+    function createDescargaRow(i, hora='', peso=''){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i}</td><td><input type="time" class="hora" value="${hora}" disabled></td><td contenteditable="false" class="peso">${peso}</td><td><button class="nowBtn" data-type="descarga">Ahora</button></td>`;
+      return tr;
+    }
+
+    function buildTables(){
+      cargasT.innerHTML=''; descargasT.innerHTML='';
+      for(let i=1;i<=DEFAULT_ROWS;i++){
+        cargasT.appendChild(createCargaRow(i));
+        descargasT.appendChild(createDescargaRow(i));
+      }
+      updateSummary();
+    }
+
+    function updateSummary(){
+      const cargas = Array.from(cargasT.querySelectorAll('.hora')).filter(i=>i.value);
+      const descargas = Array.from(descargasT.querySelectorAll('.hora')).filter(i=>i.value);
+      document.getElementById('totalCargas').innerText = cargas.length;
+      document.getElementById('totalDescargas').innerText = descargas.length;
+      let totalPeso=0;
+      descargasT.querySelectorAll('.peso').forEach(p=>{
+        const val=parseFloat(p.innerText.replace(',','.'));
+        if(!isNaN(val)) totalPeso+=val;
+      });
+      document.getElementById('pesoTotal').innerText = totalPeso.toFixed(2);
+    }
+
+    function getFormData(){
+      return {
+        fecha: fechaInput.value,
+        cargas: Array.from(cargasT.querySelectorAll('tr')).map(r=>({
+          hora:r.querySelector('.hora').value, tipo:r.querySelector('.tipo').innerText
+        })),
+        descargas: Array.from(descargasT.querySelectorAll('tr')).map(r=>({
+          hora:r.querySelector('.hora').value, peso:r.querySelector('.peso').innerText
+        })),
+        observaciones: obs.value
+      };
+    }
+
+    document.getElementById('editBtn').onclick = ()=>{
+      editing=!editing;
+      document.getElementById('editBtn').innerText = editing?'Finalizar':'Editar';
+      document.querySelectorAll('.hora').forEach(i=>i.disabled=!editing);
+      document.querySelectorAll('.tipo,.peso').forEach(td=>td.contentEditable=editing);
+      obs.readOnly=!editing;
+    };
+
+    document.addEventListener('click', e=>{
+      if(e.target.classList.contains('nowBtn')){
+        const row=e.target.closest('tr');
+        const input=row.querySelector('.hora');
+        const now=new Date();
+        input.value=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+        if(e.target.dataset.type==='descarga'){
+          row.querySelector('.peso').innerText='30';
+        }
+        updateSummary();
+      }
+    });
+
+    document.addEventListener('input', e=>{
+      if(e.target.classList.contains('hora')){
+        const tr=e.target.closest('tr');
+        if(tr && tr.querySelector('.peso')) tr.querySelector('.peso').innerText='30';
+      }
+      updateSummary();
+    });
+
+    function saveToLocal(){
+      const data=getFormData();
+      if(!data.fecha){ alert('Por favor selecciona una fecha.'); return; }
+
+      let history=JSON.parse(localStorage.getItem('registro_piedra_history')||'[]');
+      const existingIndex=history.findIndex(h=>h.fecha===data.fecha);
+
+      if(existingIndex!==-1){
+        if(!confirm('Ya existe un registro con esta fecha. ¿Deseas actualizarlo?')) return;
+        history[existingIndex]={...history[existingIndex], data, totalC:data.cargas.filter(c=>c.hora).length, totalD:data.descargas.filter(d=>d.hora).length, peso:data.descargas.reduce((s,d)=>s+(parseFloat(d.peso)||0),0)};
+      }else{
+        const entry={
+          id:Date.now(),
+          fecha:data.fecha,
+          totalC:data.cargas.filter(c=>c.hora).length,
+          totalD:data.descargas.filter(d=>d.hora).length,
+          peso:data.descargas.reduce((s,d)=>s+(parseFloat(d.peso)||0),0),
+          data
+        };
+        history.push(entry);
+      }
+
+      localStorage.setItem('registro_piedra_history', JSON.stringify(history));
+      renderHistory();
+      alert('Registro guardado correctamente.');
+    }
+
+    document.getElementById('saveBtn').onclick=saveToLocal;
+    document.getElementById('clearBtn').onclick=()=>{ if(confirm('¿Restaurar plantilla?')) buildTables(); };
+    document.getElementById('printBtn').onclick=()=>window.print();
+
+    function renderHistory(){
+      const tbody=document.querySelector('#histTable tbody');
+      tbody.innerHTML='';
+      const history=JSON.parse(localStorage.getItem('registro_piedra_history')||'[]').sort((a,b)=>b.fecha.localeCompare(a.fecha));
+      let totalFechas=history.length, totalC=0,totalD=0,totalP=0;
+      history.forEach(entry=>{
+        totalC+=entry.totalC; totalD+=entry.totalD; totalP+=entry.peso;
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${entry.fecha}</td><td>${entry.totalC}</td><td>${entry.totalD}</td><td>${entry.peso}</td>
+        <td><button class='ghost verBtn' data-fecha='${entry.fecha}'>Ver</button> 
+        <button class='ghost delBtn' data-fecha='${entry.fecha}'>Eliminar</button></td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('histSummary').innerText=
+        `Fechas: ${totalFechas} | Total cargas: ${totalC} | Total descargas: ${totalD} | Peso total: ${totalP.toFixed(2)} TN`;
+    }
+
+    document.addEventListener('click', e=>{
+      if(e.target.classList.contains('verBtn')){
+        const fecha=e.target.dataset.fecha;
+        const history=JSON.parse(localStorage.getItem('registro_piedra_history')||'[]');
+        const entry=history.find(h=>h.fecha===fecha);
+        if(entry){ loadData(entry.data); }
+      }
+      if(e.target.classList.contains('delBtn')){
+        if(!confirm('¿Seguro que deseas eliminar este registro?')) return;
+        const fecha=e.target.dataset.fecha;
+        let history=JSON.parse(localStorage.getItem('registro_piedra_history')||'[]');
+        history=history.filter(h=>h.fecha!==fecha);
+        localStorage.setItem('registro_piedra_history', JSON.stringify(history));
+        renderHistory();
+      }
+    });
+
+  function loadData(data){
+      fechaInput.value=data.fecha;
+      cargasT.innerHTML='';
+      descargasT.innerHTML='';
+      data.cargas.forEach((c,i)=>cargasT.appendChild(createCargaRow(i+1,c.hora,c.tipo)));
+      data.descargas.forEach((d,i)=>descargasT.appendChild(createDescargaRow(i+1,d.hora,d.peso)));
+      obs.value=data.observaciones;
+      updateSummary();
+    }
+
+    // Exportar a Excel
+    document.getElementById('exportBtn').onclick=()=>{
+      const history=JSON.parse(localStorage.getItem('registro_piedra_history')||'[]');
+      if(history.length===0){ alert('No hay registros para exportar'); return; }
+
+      const wb=XLSX.utils.book_new();
+      const wsData=[
+        ['Fecha','Total Cargas','Total Descargas','Peso Total (TN)']
+      ];
+
+      history.forEach(h=>{
+        wsData.push([h.fecha,h.totalC,h.totalD,h.peso]);
+      });
+
+      const ws=XLSX.utils.aoa_to_sheet(wsData);
+      XLSX.utils.book_append_sheet(wb,ws,'Resumen');
+      XLSX.writeFile(wb,'Registro_Piedra_Chancada.xlsx');
+    };
+
+    // Importar desde Excel
+    document.getElementById('importFile').addEventListener('change',function(e){
+      const file=e.target.files[0];
+      if(!file)return;
+      const reader=new FileReader();
+      reader.onload=function(ev){
+        const data=new Uint8Array(ev.target.result);
+        const workbook=XLSX.read(data,{type:'array'});
+        const sheet=workbook.Sheets[workbook.SheetNames[0]];
+        const json=XLSX.utils.sheet_to_json(sheet,{header:1});
+        if(json.length<2){ alert('Archivo vacío o inválido.'); return; }
+        const history=json.slice(1).filter(r=>r[0]).map(r=>({
+          id:Date.now()+Math.random(),
+          fecha:r[0],
+          totalC:r[1]||0,
+          totalD:r[2]||0,
+          peso:r[3]||0,
+          data:{fecha:r[0],cargas:[],descargas:[],observaciones:''}
+        }));
+        localStorage.setItem('registro_piedra_history',JSON.stringify(history));
+        renderHistory();
+        alert('Importación completada correctamente.');
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // Inicializar
+    function init(){
+      const today=new Date();
+      fechaInput.value=today.toISOString().split('T')[0];
+      buildTables();
+      renderHistory();
+    }
+    init();
+
+    // 🌙 MODO OSCURO / CLARO
+    const themeBtn=document.getElementById('themeToggle');
+    function applyTheme(theme){
+      document.body.classList.toggle('dark',theme==='dark');
+      themeBtn.textContent=theme==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';
+    }
+
+    function toggleTheme(){
+      const current=document.body.classList.contains('dark')?'dark':'light';
+      const newTheme=current==='dark'?'light':'dark';
+      localStorage.setItem('theme',newTheme);
+      applyTheme(newTheme);
+    }
+
+    themeBtn.addEventListener('click',toggleTheme);
+    const savedTheme=localStorage.getItem('theme')||'light';
+    applyTheme(savedTheme);
+  </script>
+</body>
+</html>
